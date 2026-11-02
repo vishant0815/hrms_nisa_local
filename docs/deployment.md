@@ -69,7 +69,7 @@ volume, one replica each and plain HTTP on `hr.local`. In that cluster:
 - The whole test suite (794 tests) passes on SQLite and PostgreSQL 16, and the production manifests pass a
   server-side dry run.
 
-**Not tested** (be honest with yourself about these before going live):
+**Not tested** (be honest with yourself about these before relying on it for real):
 
 - A ReadWriteMany volume. The test cluster only offers ReadWriteOnce, which works with several pods only because it
   is one node. Check your storage class really supports ReadWriteMany.
