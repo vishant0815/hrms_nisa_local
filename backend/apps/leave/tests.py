@@ -42,6 +42,11 @@ class RulesTests(SimpleTestCase):
         self.assertEqual(default_allowance(person(date(2020, 1, 1), date(2025, 6, 1)), first, last, 28), Decimal("0"))
 
 
+# The leave year starts in January by default, so from mid-December the dates these tests use
+# (up to two weeks back, through the next few weeks) fall in two leave years and a dozen tests
+# fail for the wrong reason. Start the test leave year about a month back instead, so every test
+# sees a single leave year whatever the date. Tests about the boundary still set their own month.
+@override_settings(LEAVE_YEAR_START_MONTH=(TODAY - timedelta(days=31)).month)
 class LeaveBase(RotaTestBase):
     def setUp(self):
         super().setUp()
@@ -205,7 +210,9 @@ class SickLeaveTests(LeaveBase):
         self.assertEqual(self.sick(start=-14).status_code, 201)
 
     def test_sickness_cannot_be_reported_far_ahead(self):
-        self.assertEqual(self.sick(start=0, end=15).status_code, 400)
+        far = self.sick(start=0, end=15)
+        self.assertEqual(far.status_code, 400)
+        self.assertIn("days ahead", str(far.data))
         self.assertEqual(self.sick(start=0, end=14).status_code, 201)
 
     def test_the_employee_cannot_cancel_a_sickness_report_and_managers_never_need_to_approve_it(self):
